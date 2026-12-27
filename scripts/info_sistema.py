@@ -3,8 +3,13 @@
 Uso:
     python scripts/info_sistema.py
 
-Apenas lê informações da própria máquina. Nada é enviado
-para a rede e nenhum dado de terceiros é acessado.
+Apenas lê informações da própria máquina, para colar num chamado
+antes de escalar para o N2. Nada é enviado para a rede.
+
+De propósito, o script não mostra a pasta do usuário: esse caminho
+costuma trazer o nome de login da pessoa, e não ajuda no diagnóstico.
+O hostname aparece porque ajuda a identificar a máquina no parque;
+se for colar a saída num lugar público, apague essa linha.
 """
 
 import os
@@ -19,17 +24,22 @@ def gb(bytes_valor: int) -> str:
 
 
 def main() -> int:
-    print("=== Informações do sistema (estudo) ===")
+    print("=== Informações do sistema ===")
     print(f"Sistema operacional : {platform.system()} {platform.release()}")
     print(f"Versão do SO        : {platform.version()}")
     print(f"Arquitetura         : {platform.machine()}")
     print(f"Hostname            : {socket.gethostname()}")
     print(f"Python              : {sys.version.split()[0]}")
-    print(f"Núcleos de CPU      : {os.cpu_count()}")
+    nucleos = os.cpu_count()
+    print(f"Núcleos de CPU      : {nucleos if nucleos else 'não identificado'}")
     disco = shutil.disk_usage(os.path.expanduser("~"))
+    usado = disco.total - disco.free
+    percentual = (usado / disco.total * 100) if disco.total else 0
     print(f"Disco (total)       : {gb(disco.total)}")
+    print(f"Disco (usado)       : {gb(usado)} ({percentual:.0f}%)")
     print(f"Disco (livre)       : {gb(disco.free)}")
-    print(f"Pasta do usuário    : {os.path.expanduser('~')}")
+    if percentual >= 90:
+        print("Atenção: disco quase cheio, vale investigar antes de escalar.")
     return 0
 
 
