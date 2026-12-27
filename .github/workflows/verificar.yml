@@ -1,0 +1,24 @@
+name: verificar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir a sintaxe dos scripts
+        run: python -m py_compile scripts/info_sistema.py scripts/ping_dns.py scripts/gerador_chamado.py
+      - name: Rodar info_sistema
+        run: python scripts/info_sistema.py
+      - name: Rodar ping_dns num host que responde
+        run: python scripts/ping_dns.py localhost
+      - name: Ping num host inexistente tem que falhar
+        run: "! python scripts/ping_dns.py host-inexistente.invalid"
+      - name: Rodar o gerador de chamado com os exemplos
+        run: printf '\n\n\nmédia\n\n\n' | python scripts/gerador_chamado.py
